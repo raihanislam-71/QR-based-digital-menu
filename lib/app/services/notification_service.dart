@@ -17,54 +17,56 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 class NotificationService {
   static Future<void> initialize() async {
-    if (!kIsWeb) {
+    if (kIsWeb) return;
+
+    try {
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-    }
 
-    final FirebaseMessaging messaging = FirebaseMessaging.instance;
+      final FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-    final NotificationSettings settings = await messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+      final NotificationSettings settings = await messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
 
-    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      debugPrint('User granted notification permission');
-      if (!kIsWeb) {
+      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+        debugPrint('User granted notification permission');
         await messaging.subscribeToTopic(AppConstants.fcmAllUsersTopic);
         debugPrint('Subscribed to ${AppConstants.fcmAllUsersTopic} topic');
       }
-    }
 
-    await messaging.setForegroundNotificationPresentationOptions(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+      await messaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
 
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      final RemoteNotification? notification = message.notification;
-      if (notification != null) {
-        Get.dialog(
-          AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-            ),
-            title: Text(notification.title ?? "🎁 New Offer!"),
-            content: Text(notification.body ?? ""),
-            actions: [
-              TextButton(
-                onPressed: () => Get.back(),
-                child: const Text(
-                  "Awesome!",
-                  style: TextStyle(color: AppColors.primary),
-                ),
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        final RemoteNotification? notification = message.notification;
+        if (notification != null) {
+          Get.dialog(
+            AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
               ),
-            ],
-          ),
-        );
-      }
-    });
+              title: Text(notification.title ?? "🎁 New Offer!"),
+              content: Text(notification.body ?? ""),
+              actions: [
+                TextButton(
+                  onPressed: () => Get.back(),
+                  child: const Text(
+                    "Awesome!",
+                    style: TextStyle(color: AppColors.primary),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+      });
+    } catch (e) {
+      debugPrint("NotificationService init error: $e");
+    }
   }
 }

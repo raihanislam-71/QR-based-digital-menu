@@ -18,7 +18,11 @@ Future<void> main() async {
   );
 
   await NotificationService.initialize();
-  await dotenv.load(fileName: AppAssets.envFile);
+  try {
+    await dotenv.load(fileName: AppAssets.envFile);
+  } catch (e) {
+    debugPrint("dotenv load error: $e");
+  }
 
   runApp(const MyApp());
 }
@@ -32,7 +36,8 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       initialBinding: GlobalBinding(),
-      initialRoute: AppRoutes.deepLink,
+      // initialRoute: AppRoutes.deepLink,
+      initialRoute: AppRoutes.home,
       getPages: AppPages.pages,
     );
   }
